@@ -2,7 +2,7 @@
 
 一个单页的心理/职业测试小工具。20 道题，8 种职业韧性原型，测出「你身上哪一段工作最容易被 AI 接走」。
 
-**在线访问**：开启 GitHub Pages 后为 `https://obito820-alt.github.io/Fun-test/`
+**在线访问**：https://obito820-alt.github.io/Fun-test/
 
 ---
 
@@ -21,8 +21,11 @@
 
 这是一个纯静态页面，任何静态托管都能用：
 
-- **GitHub Pages**：Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → Save
-- 或者 Vercel / Netlify / Cloudflare Pages，直接拖这个目录
+本项目已启用 **GitHub Pages**，配置为：分支 `main`、目录 `/ (root)`。
+
+推送到 `main` 后会自动构建，通常 1–2 分钟生效。查看状态：仓库 Settings → Pages。
+
+其他可选：Vercel / Netlify / Cloudflare Pages，直接拖这个目录即可。
 
 ## 配置
 
@@ -43,8 +46,10 @@ const CONFIG = {
 在链接后面加 `?k=口令`，用户点开即自动解锁，不用手输：
 
 ```
-https://你的域名/?k=RENLI2026
+https://obito820-alt.github.io/Fun-test/?k=RENLI2026
 ```
+
+这就是小红书订单发货时要发的那条链接。
 
 解锁状态会记在浏览器本地，刷新不丢；解锁后地址栏参数会自动清除。
 
