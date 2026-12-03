@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>你的专业，还剩几年｜AI 职业韧性测试</title>
+<meta name="description" content="20 道题，8 种职业韧性原型。测出你身上哪一段最容易被 AI 接走，以及这周能补什么。">
+<style>
+  :root{
+    --paper:#F2ECE1;
+    --paper-2:#FAF6EE;
+    --ink:#16130F;
+    --ink-2:#3D372F;
+    --muted:#8A8073;
+    --line:#DED5C6;
+    --red:#B3261E;
+    --red-soft:#F6E4E0;
+    --white:#FFFFFF;
+    --radius:14px;
+    --serif:"Songti SC","STSong","SimSun",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    text-wrap:pretty;
+    min-height:100dvh;
+    overscroll-behavior-y:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.032'/%3E%3C/svg%3E");
+  }
+
+  .app{
+    position:relative;z-index:1;
+    max-width:560px;margin:0 auto;
+    min-height:100dvh;
+    padding:0 24px;
+    display:flex;flex-direction:column;
+  }
+
+  /* ============ 通用 ============ */
+  .view{display:none;flex:1;flex-direction:column;padding:28px 0 40px}
+  .view.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .pill{
+    display:inline-block;border:1.4px solid var(--ink);border-radius:100px;
+    padding:6px 15px;font-size:12px;font-weight:600;letter-spacing:.06em;
+  }
+  .muted{color:var(--muted)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;border:none;border-radius:12px;
+    background:var(--ink);color:#fff;
+    font-family:var(--sans);font-size:17px;font-weight:600;letter-spacing:.02em;
+    padding:17px 20px;cursor:pointer;
+    transition:transform .12s ease,opacity .2s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{
+    background:transparent;color:var(--ink);
+    border:1.4px solid var(--ink);
+  }
+  .btn.small{font-size:14px;padding:12px 16px;width:auto}
+  .btn.red{background:var(--red)}
+
+  /* ============ 落地页 ============ */
+  #landing{justify-content:space-between}
+  .top-row{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
+  .top-row .yr{font-size:12px;color:var(--muted);letter-spacing:.14em}
+
+  .hero{padding:44px 0 0}
+  .hero .kicker{
+    font-size:13px;color:var(--muted);letter-spacing:.22em;margin-bottom:16px;
+  }
+  .hero h1{
+    font-family:var(--serif);
+    font-size:54px;line-height:1.16;font-weight:700;letter-spacing:-.02em;
+  }
+  .hero h1 em{font-style:normal;color:var(--red);position:relative;display:inline-block}
+  .hero h1 em::after{
+    content:"";position:absolute;left:-4px;right:-4px;bottom:6px;height:8px;
+    background:var(--red);opacity:.1;z-index:-1;
+  }
+  .hero .sub{
+    margin-top:22px;font-size:16px;line-height:1.8;color:var(--ink-2);
+  }
+  .hero .sub b{color:var(--ink);font-weight:600}
+
+  .facts{
+    display:flex;gap:22px;margin-top:32px;padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+  .fact .n{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1}
+  .fact .l{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .expect{
+    margin-top:34px;font-size:13.5px;line-height:1.85;color:var(--muted);
+  }
+
+  .cta-area{padding-bottom:8px}
+  .disclaimer{
+    font-size:11.5px;color:var(--muted);line-height:1.7;
+    margin-top:14px;text-align:center;
+  }
+
+  /* ============ 答题 ============ */
+  #quiz{padding-top:16px}
+  .qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .back{
+    background:none;border:none;font-family:var(--sans);font-size:14px;
+    color:var(--muted);cursor:pointer;padding:8px 0;display:flex;align-items:center;gap:5px;
+  }
+  .back:disabled{opacity:0;pointer-events:none}
+  .qcount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+  .qcount b{color:var(--ink);font-weight:600}
+
+  .progress{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:40px}
+  .progress i{display:block;height:100%;background:var(--ink);width:0;transition:width .35s cubic-bezier(.4,0,.2,1)}
+
+  .qbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:16px}
+
+  .qtext{
+    font-family:var(--serif);
+    font-size:29px;line-height:1.5;font-weight:700;letter-spacing:-.01em;
+    margin-bottom:34px;
+  }
+
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    text-align:left;font-family:var(--sans);
+    background:var(--white);
+    border:1.4px solid transparent;
+    border-radius:12px;
+    padding:17px 19px;
+    font-size:15.5px;line-height:1.55;color:var(--ink);
+    cursor:pointer;
+    transition:border-color .16s,background .16s,transform .1s;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  .opt:active{transform:scale(.99)}
+  .opt.sel{border-color:var(--ink);background:var(--paper-2)}
+
+  /* ============ 结果 ============ */
+  #result{padding-top:24px;padding-bottom:110px}
+  .rlabel{font-size:12px;letter-spacing:.22em;color:var(--muted);margin-bottom:14px}
+  .rname{
+    font-family:var(--serif);font-size:46px;font-weight:700;line-height:1.2;
+    letter-spacing:-.02em;
+  }
+  .rtag{margin-top:10px;font-size:16px;color:var(--ink-2)}
+
+  .risk{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:22px;padding:8px 16px;border-radius:100px;
+    font-size:13px;font-weight:600;letter-spacing:.04em;
+  }
+  .risk .dot{width:7px;height:7px;border-radius:50%}
+  .risk.lv-h{background:var(--red-soft);color:var(--red)}
+  .risk.lv-h .dot{background:var(--red)}
+  .risk.lv-m{background:#F3EAD8;color:#8A6410}
+  .risk.lv-m .dot{background:#C08A16}
+  .risk.lv-l{background:#E7EEE4;color:#3F6B3A}
+  .risk.lv-l .dot{background:#4C7C46}
+
+  .rdesc{
+    margin-top:26px;font-size:15.5px;line-height:1.85;color:var(--ink-2);
+    padding-top:26px;border-top:1px solid var(--line);
+  }
+  .rdesc b{color:var(--ink);font-weight:600}
+
+  .quote{
+    margin-top:24px;padding:18px 20px;
+    background:var(--paper-2);border-left:3px solid var(--red);border-radius:0 10px 10px 0;
+    font-family:var(--serif);font-size:17px;line-height:1.75;color:var(--ink);
+    text-wrap:pretty;
+  }
+
+  /* 锁定区 */
+  .locked{position:relative;margin-top:30px}
+  .locked-inner{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+  .lock-card{
+    background:var(--white);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;
+  }
+  .lock-card h4{font-size:15px;font-weight:600;margin-bottom:8px}
+  .lock-card p{font-size:13.5px;color:var(--ink-2);line-height:1.7}
+  .lock-overlay{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(to bottom,rgba(242,236,225,.55),rgba(242,236,225,.97) 55%);
+  }
+  .lock-overlay .icon{
+    width:38px;height:38px;border-radius:50%;background:var(--ink);
+    display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+  }
+  .lock-overlay p{font-size:13.5px;color:var(--ink-2);text-align:center;line-height:1.6}
+
+  .result-actions{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+
+  /* 常驻解锁条 */
+  .sticky-cta{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:none;
+    padding:16px 24px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,var(--paper) 62%,rgba(242,236,225,0));
+    pointer-events:none;
+  }
+  .sticky-cta.show{display:block;animation:up2 .3s ease}
+  @keyframes up2{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+  .sticky-cta .btn{
+    max-width:512px;margin:0 auto;pointer-events:auto;
+    box-shadow:0 8px 24px rgba(22,19,15,.18);
+  }
+
+  /* ============ 弹层 ============ */
+  .modal{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(22,19,15,.45);
+    display:none;align-items:flex-end;justify-content:center;
+    backdrop-filter:blur(3px);
+  }
+  .modal.show{display:flex;animation:fade .2s ease}
+  .sheet{
+    background:var(--paper);
+    width:100%;max-width:560px;
+    border-radius:20px 20px 0 0;
+    padding:28px 24px calc(28px + env(safe-area-inset-bottom));
+    max-height:88dvh;overflow-y:auto;
+    animation:up .28s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{font-family:var(--serif);font-size:23px;font-weight:700;margin-bottom:6px}
+  .sheet .lead{font-size:13.5px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+
+  .qr-box{
+    background:var(--white);border-radius:12px;
+    padding:22px;text-align:center;margin-bottom:18px;
+  }
+  .qr-ph{
+    width:150px;height:150px;margin:0 auto 12px;
+    border:1.5px dashed var(--line);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--muted);line-height:1.5;
+  }
+  .qr-box .price{
+    font-family:var(--serif);font-size:32px;font-weight:700;color:var(--red);
+  }
+  .qr-box .price small{font-size:14px;font-weight:600;margin-left:2px}
+
+  .steps-mini{font-size:13px;color:var(--ink-2);line-height:1.9;margin-bottom:18px}
+  .steps-mini b{color:var(--ink)}
+
+  .code-row{display:flex;gap:9px;margin-top:6px}
+  .code-row input{
+    flex:1;border:1.4px solid var(--line);border-radius:10px;
+    background:var(--white);padding:14px 15px;
+    font-family:var(--sans);font-size:15px;color:var(--ink);
+    outline:none;letter-spacing:.06em;
+  }
+  .code-row input:focus{border-color:var(--ink)}
+  .code-row button{
+    border:none;border-radius:10px;background:var(--ink);color:#fff;
+    font-family:var(--sans);font-size:15px;font-weight:600;
+    padding:0 22px;cursor:pointer;
+  }
+  .code-err{font-size:12.5px;color:var(--red);margin-top:9px;display:none}
+  .code-err.show{display:block}
+  .code-hint{font-size:11.5px;color:var(--muted);margin-top:12px;text-align:center}
+  .close-x{
+    position:absolute;top:16px;right:20px;background:none;border:none;
+    font-size:22px;color:var(--muted);cursor:pointer;line-height:1;
+  }
+
+  /* ============ 报告 ============ */
+  .report{padding-top:8px}
+  .rep-sec{margin-bottom:28px}
+  .rep-sec h3{
+    font-size:13px;letter-spacing:.16em;color:var(--muted);
+    font-weight:600;margin-bottom:12px;
+  }
+  .rep-sec .big{
+    font-family:var(--serif);font-size:36px;font-weight:700;line-height:1.25;
+  }
+  .rep-sec .big span{font-size:17px;color:var(--muted);font-weight:400;margin-left:6px}
+  .rep-list{list-style:none}
+  .rep-list li{
+    position:relative;padding-left:20px;margin-bottom:11px;
+    font-size:14.5px;line-height:1.75;color:var(--ink-2);
+  }
+  .rep-list li::before{
+    content:"";position:absolute;left:0;top:10px;width:6px;height:6px;
+    border-radius:50%;background:var(--red);opacity:.55;
+  }
+  .rep-list li b{color:var(--ink);font-weight:600}
+  .path{
+    display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .path:last-child{border-bottom:none}
+  .path .n{font-family:var(--serif);font-size:19px;color:var(--muted);width:22px;flex:none}
+  .path .t{font-size:15px;font-weight:600;margin-bottom:3px}
+  .path .d{font-size:13px;color:var(--muted);line-height:1.6}
+  .action-box{
+    background:var(--ink);color:#fff;border-radius:12px;padding:20px 22px;
+  }
+  .action-box .l{font-size:11.5px;letter-spacing:.16em;opacity:.55;margin-bottom:8px}
+  .action-box p{font-size:15px;line-height:1.75}
+
+  .toast{
+    position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;font-size:13.5px;
+    padding:11px 20px;border-radius:100px;z-index:99;
+    opacity:0;pointer-events:none;transition:all .25s;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:380px){
+    .hero h1{font-size:46px}
+    .qtext{font-size:25px}
+    .rname{font-size:38px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= 落地页 ================= -->
+  <section class="view active" id="landing">
+    <div>
+      <div class="top-row">
+        <span class="pill">AI 职业韧性测试</span>
+        <span class="yr">2026</span>
+      </div>
+
+      <div class="hero">
+        <div class="kicker">给 18–26 岁的你</div>
+        <h1>你的专业<br><em>还剩几年</em></h1>
+        <p class="sub">
+          被 AI 接走的不是「职业」，是「环节」。<br>
+          20 道题，找出你最容易失守的那一段。
+        </p>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><div class="n">20</div><div class="l">道题</div></div>
+        <div class="fact"><div class="n">3</div><div class="l">分钟</div></div>
+        <div class="fact"><div class="n">8</div><div class="l">种原型</div></div>
+      </div>
+
+      <div class="expect">
+        它不问你「是什么性格」。<br>
+        它问的是：最近一个月，你实际是怎么做事的。
+      </div>
+    </div>
+
+    <div class="cta-area">
+      <button class="btn" onclick="startQuiz()">开始测试</button>
+      <p class="disclaimer">
+        免费查看你的原型。<br>
+        本测试为职业发展参考工具，不构成职业建议或任何形式的预测。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 答题 ================= -->
+  <section class="view" id="quiz">
+    <div class="qhead">
+      <button class="back" id="backBtn" onclick="prevQ()">← 上一题</button>
+      <span class="qcount"><b id="qNow">1</b> / 20</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="qbody">
+      <h2 class="qtext" id="qtext"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+  </section>
+
+  <!-- ================= 结果 ================= -->
+  <section class="view" id="result">
+    <div class="rlabel">你的职业韧性原型</div>
+    <div class="rname" id="rName">—</div>
+    <div class="rtag" id="rTag"></div>
+    <div id="rRisk"></div>
+    <p class="rdesc" id="rDesc"></p>
+    <div class="quote" id="rQuote"></div>
+
+    <!-- 付费区 -->
+    <div class="locked" id="lockedArea">
+      <div class="locked-inner" id="lockedInner"></div>
+      <div class="lock-overlay" id="lockOverlay">
+        <div class="icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+            <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          </svg>
+        </div>
+        <p>完整报告已生成<br>包含风险区间、脆弱环节与转型路径</p>
+      </div>
+    </div>
+
+    <div id="reportView" style="display:none"></div>
+
+    <div class="result-actions" id="resultActions">
+      <button class="btn ghost" onclick="saveCard()">保存结果卡片</button>
+      <button class="btn ghost" onclick="reset()" style="border-color:var(--line);color:var(--muted)">重新测一次</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- 常驻解锁条 -->
+<div class="sticky-cta" id="stickyCta">
+  <button class="btn red" onclick="openPay()">1.99 解锁完整报告</button>
+</div>
+
+<!-- ================= 付费弹层 ================= -->
+<div class="modal" id="payModal" onclick="if(event.target===this)closePay()">
+  <div class="sheet" style="position:relative">
+    <button class="close-x" onclick="closePay()">×</button>
+    <h3>解锁完整报告</h3>
+    <p class="lead">含风险区间、脆弱环节与 3 条转型路径</p>
+
+    <div class="qr-box">
+      <div class="qr-ph">小红书主页二维码<br>（待替换）</div>
+      <div class="price">1.99<small>元</small></div>
+    </div>
+
+    <div class="steps-mini">
+      <b>①</b> 打开小红书，扫码进主页<br>
+      <b>②</b> 找到「AI 职业韧性测试」下单（1.99 元）<br>
+      <b>③</b> 下单后会收到<b>解锁口令</b>，回来输入即可
+    </div>
+
+    <div class="code-row">
+      <input id="codeInput" placeholder="粘贴解锁口令" autocomplete="off" spellcheck="false">
+      <button onclick="tryUnlock()">解锁</button>
+    </div>
+    <div class="code-err" id="codeErr">口令不对，检查一下大小写</div>
+    <p class="code-hint">已在小红书下过单？直接把口令粘进来就行。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   配置区 —— 上线前只需要改这里
+   ========================================================= */
+const CONFIG = {
+  // 解锁口令，可配置多个。用户在店铺下单后由自动回复发送
+  codes: ["RENLI2026", "AI2026"],
+  // 店铺链接（暂时留空，填了会在弹层里出现"直接打开店铺"按钮）
+  shopUrl: "",
+  price: "1.99"
+};
+
+/* =========================================================
+   八种原型
+   ========================================================= */
+const TYPES = {
+  FLOW: {
+    name:"流程执行型", tagline:"把事情做对，但不决定做什么",
+    risk:76, level:"h", levelText:"偏高",
+    desc:"你是团队里最稳的那一环。交给你的事不会掉，流程在你手上跑得比别人顺。但也正因为太顺——你的工作最容易被写成文档、拆成步骤、交给系统。",
+    quote:"你不是不重要，你是太容易被描述。",
+    vul:["你负责的那几个流程节点","你和上下游之间的沟通接口","你整理过的模板、台账和检查清单"],
+    action:"挑一件你每周都做的事，写下它的「判断点」——哪些地方其实需要你做决定。写不出来，就是危险信号。",
+    paths:[
+      {t:"流程优化 / 运营", d:"从「执行流程」转为「设计流程」，价值立刻上一层"},
+      {t:"项目管理", d:"把流程能力升级为对结果负责"},
+      {t:"合规与风控", d:"标准化是你的优势，但要加上判断权"}
+    ]
+  },
+  DATA: {
+    name:"信息搬运型", tagline:"在系统之间搬数据",
+    risk:78, level:"h", levelText:"偏高",
+    desc:"你是信息的枢纽，表在你手上，数你最清楚。但「搬运」这件事，恰好是机器学会的第一件事。",
+    quote:"你知道得最多，但你不一定最不可替代。",
+    vul:["录入、核对、对账","跨系统的数据同步","周报月报的汇总与分发"],
+    action:"记一周你花在「搬运」上的时间。这个数字，就是你最该先交给机器的那部分——先让它替你搬，你才有空做判断。",
+    paths:[
+      {t:"数据分析", d:"从整理数据到解释数据，差一步就是两个岗位"},
+      {t:"指标体系设计", d:"决定「该看什么数」，比「把数算对」值钱得多"},
+      {t:"业务运营", d:"带着数据进业务，而不是留在后台"}
+    ]
+  },
+  CRAFT: {
+    name:"熟练手艺型", tagline:"靠速度和手感吃饭",
+    risk:63, level:"m", levelText:"中高",
+    desc:"你的价值在手上。同样的活，你比别人快、比别人好，这是真本事。但手感是最容易被「够用就行」打败的东西——机器不需要做到最好，只需要做到 80 分且几乎免费。",
+    quote:"你的对手不是比你强的人，是「差不多就行」。",
+    vul:["重复度高的执行环节","以速度取胜的那部分","只在一个工具上的熟练度"],
+    action:"在你的手艺里，找出一个「客户愿意为它多付钱」的点，然后只练这一个。剩下的，交给工具。",
+    paths:[
+      {t:"高客单定制", d:"从拼速度转向拼不可复制"},
+      {t:"技术 + 审美复合", d:"会做的人多，会判断「做成什么样」的人少"},
+      {t:"带徒弟 / 定标准", d:"把手感变成方法，才带得走"}
+    ]
+  },
+  AESTH: {
+    name:"审美判断型", tagline:"决定「哪个更好看、更好用」",
+    risk:40, level:"m", levelText:"中低",
+    desc:"你能看出别人看不出的差别。AI 能生成一百个方案，但选哪个、为什么选，仍然需要人——因为审美本质上是判断，不是产出。",
+    quote:"AI 负责多，你负责「不」。",
+    vul:["出图、出稿、出初版这些执行环节","纯制作的活","没有判断依据的「我觉得好看」"],
+    action:"每次做选择时，写下「为什么是它而不是另一个」。攒够 20 条，这就是你的判断力证明，也是你和工具的分界线。",
+    paths:[
+      {t:"品牌 / 视觉", d:"从做图到定调性"},
+      {t:"产品设计", d:"把审美接到「好不好用」上，价值更高"},
+      {t:"内容策划", d:"判断什么值得被看见"}
+    ]
+  },
+  RELATE: {
+    name:"关系经营型", tagline:"靠人和人的信任成交",
+    risk:28, level:"l", levelText:"低",
+    desc:"你的资产不在系统里，在人心里。别人信你，事情才谈得成。这是目前最难被替代的一类——因为信任没法外包，也没法生成。",
+    quote:"机器可以替你说话，但不能替你被信任。",
+    vul:["信息传递、日常跟进这些「事务性」部分","只靠人情、不靠专业的关系","没有沉淀在具体事上的交情"],
+    action:"把「只认你的人」列出来。如果列不满 10 个，说明你的关系资产还停留在「认识」，没到「信任」。",
+    paths:[
+      {t:"销售 / BD", d:"把关系变成可复用的方法论"},
+      {t:"客户成功", d:"从成交走向长期价值"},
+      {t:"社群与私域", d:"一个人信任你，和一群人信任你，是两种能力"}
+    ]
+  },
+  FIELD: {
+    name:"现场应变型", tagline:"处理计划外的突发",
+    risk:30, level:"l", levelText:"低",
+    desc:"事情一出岔子，大家第一个想到你。你擅长在信息不全、时间不够的情况下把场面稳住。这种能力机器学不会——因为它需要有人为后果负责。",
+    quote:"计划之外的那部分，才是你的位置。",
+    vul:["常规应急处理会被预案和系统吸收","只靠反应快、不靠判断的应变","没有复盘过的经验"],
+    action:"把你处理过的三次「突发」写下来，提炼成一套你自己的判断顺序。经验不写下来，就只是运气。",
+    paths:[
+      {t:"项目管理", d:"把救火能力前置成风险控制"},
+      {t:"运营统筹", d:"从处理单点问题到调度全局"},
+      {t:"危机公关", d:"高压场景下的判断力，极其稀缺"}
+    ]
+  },
+  DECIDE: {
+    name:"复杂决策型", tagline:"在信息不全时拍板",
+    risk:16, level:"l", levelText:"极低",
+    desc:"你习惯先问「这件事到底要解决什么」，而不是「怎么做」。你愿意承担判断的后果——这是整个链条上最稀缺的部分，也是唯一无法被外包的部分。",
+    quote:"责任没法外包，所以判断也没法。",
+    vul:["几乎没有结构性风险","但要小心「决策变成空谈」——不落地的高见不值钱"],
+    action:"找一个你最近做的决定，把当时的依据写下来。如果写不出依据，那不是判断，是感觉。",
+    paths:[
+      {t:"战略 / 咨询", d:"把判断力产品化"},
+      {t:"产品负责人", d:"在资源有限时决定做什么、不做什么"},
+      {t:"创业", d:"判断力的终极变现方式，也是最高风险"}
+    ]
+  },
+  BRIDGE: {
+    name:"跨界整合型", tagline:"把不同领域的人凑到一起",
+    risk:14, level:"l", levelText:"极低",
+    desc:"你的价值在连接。你不一定是每个领域最强的，但你知道谁能解决什么，并且能把事真正推下去。组织越复杂，你越值钱。",
+    quote:"你不是最懂的人，你是让事情发生的人。",
+    vul:["纯粹的「传话」会被替代","只牵线、不推动的关系","没有实际交付的连接"],
+    action:"画一张你的人脉图，标出「哪两个圈子只有你能连起来」。那就是你的位置，也是你该继续加固的地方。",
+    paths:[
+      {t:"项目管理", d:"连接的天然落地场景"},
+      {t:"生态合作", d:"跨组织的整合，比跨部门更稀缺"},
+      {t:"创业 / 合伙", d:"把连接能力变成股权"}
+    ]
+  }
+};
+
+/* =========================================================
+   20 道题
+   a = 主类型(+3)  b = 次类型(+1)
+   ========================================================= */
+const QUESTIONS = [
+  { q:"接到一个没做过的任务，你的第一步是？", o:[
+    {t:"先问清楚交付标准和截止时间", a:"FLOW", b:"DATA"},
+    {t:"先自己摸一遍，做出个雏形再说", a:"CRAFT", b:"AESTH"},
+    {t:"先找做过的人聊，问坑在哪", a:"RELATE", b:"DECIDE"},
+    {t:"先想清楚这件事到底要解决什么", a:"DECIDE", b:"BRIDGE"}
+  ]},
+  { q:"你一天里，时间最多花在哪？", o:[
+    {t:"整理、汇总、核对各种信息", a:"DATA", b:"FLOW"},
+    {t:"跟人沟通、对齐、协调", a:"RELATE", b:"DECIDE"},
+    {t:"处理临时冒出来的状况", a:"FIELD", b:"FIELD"},
+    {t:"在几件事、几个人之间来回串", a:"BRIDGE", b:"RELATE"}
+  ]},
+  { q:"别人找你，通常是因为？", o:[
+    {t:"「这个流程你熟」", a:"FLOW", b:"DATA"},
+    {t:"「这个数你帮我核一下」", a:"DATA", b:"FLOW"},
+    {t:"「你帮我拿个主意」", a:"DECIDE", b:"FIELD"},
+    {t:"「你帮我看看哪个更好」", a:"AESTH", b:"CRAFT"}
+  ]},
+  { q:"你交出去的东西，最常被夸的是？", o:[
+    {t:"规范，没出错", a:"FLOW", b:"DATA"},
+    {t:"快，而且做得好", a:"CRAFT", b:"AESTH"},
+    {t:"信息全，条理清楚", a:"DATA", b:"FLOW"},
+    {t:"好看，有感觉", a:"AESTH", b:"CRAFT"}
+  ]},
+  { q:"出问题时，你的第一反应是？", o:[
+    {t:"先动手补救，边做边看", a:"FIELD", b:"FIELD"},
+    {t:"先把相关的人拉齐", a:"BRIDGE", b:"RELATE"},
+    {t:"先判断该不该现在处理、谁来处理", a:"DECIDE", b:"BRIDGE"},
+    {t:"先安抚人，再解决事", a:"RELATE", b:"BRIDGE"}
+  ]},
+  { q:"你怎么判断一件事做得好不好？", o:[
+    {t:"交付物拿不拿得出手", a:"CRAFT", b:"AESTH"},
+    {t:"数据对不对得上", a:"DATA", b:"FLOW"},
+    {t:"好不好看、顺不顺眼", a:"AESTH", b:"CRAFT"},
+    {t:"对方满不满意", a:"RELATE", b:"DECIDE"}
+  ]},
+  { q:"有没有「只有你会」的东西？", o:[
+    {t:"有一套流程只有我最熟", a:"FLOW", b:"DATA"},
+    {t:"有一批表只有我维护得动", a:"DATA", b:"FLOW"},
+    {t:"有一批人只认我", a:"RELATE", b:"DECIDE"},
+    {t:"有一堆关系只有我能串起来", a:"BRIDGE", b:"RELATE"}
+  ]},
+  { q:"最近一次加班，是因为？", o:[
+    {t:"东西没做到我自己满意", a:"CRAFT", b:"AESTH"},
+    {t:"临时出了状况，现场救火", a:"FIELD", b:"FIELD"},
+    {t:"反复调一个细节，直到对味", a:"AESTH", b:"CRAFT"},
+    {t:"等一个跨部门的人回复", a:"BRIDGE", b:"RELATE"}
+  ]},
+  { q:"你最常被说的一句话是？", o:[
+    {t:"「靠谱」", a:"FLOW", b:"DATA"},
+    {t:"「细心」", a:"DATA", b:"FLOW"},
+    {t:"「会来事」", a:"RELATE", b:"BRIDGE"},
+    {t:"「反应快」", a:"FIELD", b:"FIELD"}
+  ]},
+  { q:"如果你请假一周，会发生什么？", o:[
+    {t:"事会积压，但别人能接", a:"FLOW", b:"DATA", m:4},
+    {t:"表会乱，数据没人维护", a:"DATA", b:"FLOW", m:3},
+    {t:"客户或合作方会来找我", a:"RELATE", b:"DECIDE", m:-8},
+    {t:"有几个事会卡在没人拍板", a:"BRIDGE", b:"RELATE", m:-4}
+  ]},
+  { q:"你学新东西的方式是？", o:[
+    {t:"直接上手，做废几个就会了", a:"CRAFT", b:"FIELD"},
+    {t:"边用边学，遇到问题再查", a:"FIELD", b:"FIELD"},
+    {t:"先搞懂原理，再决定学不学", a:"DECIDE", b:"AESTH"},
+    {t:"先看好的作品，找感觉", a:"AESTH", b:"CRAFT"}
+  ]},
+  { q:"你更喜欢哪一种任务？", o:[
+    {t:"目标明确，做完就交", a:"FLOW", b:"DATA"},
+    {t:"需要手艺，越做越好", a:"CRAFT", b:"AESTH"},
+    {t:"需要跟很多人打交道", a:"RELATE", b:"DECIDE"},
+    {t:"没人做过，要自己定方案", a:"DECIDE", b:"BRIDGE"}
+  ]},
+  { q:"你做的决定里，有多少需要别人点头？", o:[
+    {t:"出了事我自己先扛，事后再说", a:"FIELD", b:"CRAFT"},
+    {t:"要跟几个人商量", a:"BRIDGE", b:"RELATE"},
+    {t:"最后是我拍板", a:"DECIDE", b:"BRIDGE"},
+    {t:"按数据和规则走，不太需要人点头", a:"DATA", b:"FLOW"}
+  ]},
+  { q:"你和身边人的关系更像？", o:[
+    {t:"各做各的，配合就行", a:"FLOW", b:"DATA"},
+    {t:"有几个能互相帮忙的同行", a:"CRAFT", b:"RELATE"},
+    {t:"认识的人多，能串起来", a:"BRIDGE", b:"RELATE"},
+    {t:"有一批长期信任我的人", a:"RELATE", b:"BRIDGE"}
+  ]},
+  { q:"一堆杂乱的信息摆在你面前，你会先？", o:[
+    {t:"分类、归档、做成表", a:"DATA", b:"FLOW"},
+    {t:"找出最关键的那一条", a:"DECIDE", b:"AESTH"},
+    {t:"想想怎么讲给别人听", a:"BRIDGE", b:"RELATE"},
+    {t:"先看整体，感觉一下哪里不对", a:"AESTH", b:"DECIDE"}
+  ]},
+  { q:"最有成就感的一次是？", o:[
+    {t:"把一件复杂的事跑通了", a:"FLOW", b:"BRIDGE"},
+    {t:"做出一个自己满意的东西", a:"CRAFT", b:"AESTH"},
+    {t:"帮一个人解决了他真正的问题", a:"RELATE", b:"FIELD"},
+    {t:"在没人看好时做了一个决定", a:"DECIDE", b:"AESTH"}
+  ]},
+  { q:"规则明显不合理时，你会？", o:[
+    {t:"先做了再说", a:"FIELD", b:"FIELD"},
+    {t:"找人一起推动改", a:"BRIDGE", b:"RELATE"},
+    {t:"判断这规则该不该破，再决定", a:"DECIDE", b:"FIELD"},
+    {t:"按自己的标准做，不太管规则", a:"AESTH", b:"CRAFT"}
+  ]},
+  { q:"你觉得自己最容易被替代的是？", o:[
+    {t:"我的速度优势", a:"CRAFT", b:"DATA", m:2},
+    {t:"我整理和搬运信息的活", a:"DATA", b:"FLOW", m:4},
+    {t:"我出图和出初稿的部分", a:"AESTH", b:"CRAFT", m:0},
+    {t:"我处理的那些常规突发", a:"FIELD", b:"CRAFT", m:-2}
+  ]},
+  { q:"未来三年，你想往哪走？", o:[
+    {t:"把现在的事做深做精", a:"CRAFT", b:"AESTH"},
+    {t:"带团队、带项目", a:"BRIDGE", b:"RELATE"},
+    {t:"做更专业的判断", a:"DECIDE", b:"AESTH"},
+    {t:"自己做点事，靠关系吃饭", a:"RELATE", b:"BRIDGE"}
+  ]},
+  { q:"如果有个 AI 助手，你会让它帮你做什么？", o:[
+    {t:"处理重复的流程", a:"FLOW", b:"DATA"},
+    {t:"查资料、整理信息", a:"DATA", b:"FLOW"},
+    {t:"出初稿，我来改", a:"AESTH", b:"CRAFT"},
+    {t:"想方案，我来判断", a:"DECIDE", b:"AESTH"}
+  ]}
+];
+
+/* =========================================================
+   状态与工具
+   ========================================================= */
+const state = { idx:0, answers:new Array(QUESTIONS.length).fill(null), order:[], result:null, unlocked:false };
+
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(id).classList.add('active');
+  $('stickyCta').classList.toggle('show', id==='result' && !state.unlocked);
+  window.scrollTo(0,0);
+}
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* =========================================================
+   答题流程
+   ========================================================= */
+function startQuiz(){
+  state.idx = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  // 每题选项顺序随机，消除"永远选第一个"造成的类型偏差
+  state.order = QUESTIONS.map(q=>{
+    const a = [...Array(q.o.length).keys()];
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  });
+  renderQ();
+  show('quiz');
+}
+
+function renderQ(){
+  const i = state.idx, q = QUESTIONS[i];
+  $('qNow').textContent = i+1;
+  $('bar').style.width = ((i)/QUESTIONS.length*100)+'%';
+  $('qtext').textContent = q.q;
+  $('backBtn').disabled = i===0;
+
+  const box = $('opts');
+  box.innerHTML = '';
+  const ord = state.order[i] || q.o.map((_,k)=>k);
+  ord.forEach((oi)=>{
+    const opt = q.o[oi];
+    const b = document.createElement('button');
+    b.className = 'opt' + (state.answers[i]===oi ? ' sel' : '');
+    b.textContent = opt.t;
+    b.onclick = ()=>pick(oi);
+    box.appendChild(b);
+  });
+}
+
+function pick(k){
+  state.answers[state.idx] = k;
+  const ord = state.order[state.idx];
+  const btns = $('opts').children;
+  for(let n=0;n<btns.length;n++) btns[n].classList.toggle('sel', ord[n]===k);
+
+  setTimeout(()=>{
+    if(state.idx < QUESTIONS.length-1){
+      state.idx++;
+      renderQ();
+      window.scrollTo(0,0);
+    }else{
+      finish();
+    }
+  }, 190);
+}
+
+function prevQ(){
+  if(state.idx>0){ state.idx--; renderQ(); }
+}
+
+/* =========================================================
+   算分
+   ========================================================= */
+/* 每个类型在整套题里"最多可能拿到多少分"——用于归一化，
+   必须在全部题目上统计，而不是只统计用户选中的项 */
+const OFFERED = (()=>{
+  const o = {};
+  Object.keys(TYPES).forEach(k=>o[k]=0);
+  QUESTIONS.forEach(q=>q.o.forEach(opt=>{
+    o[opt.a] += 3;
+    o[opt.b] += 1;
+  }));
+  return o;
+})();
+
+function compute(){
+  const raw = {};
+  Object.keys(TYPES).forEach(k=>raw[k]=0);
+
+  let mod = 0;
+  state.answers.forEach((ans, i)=>{
+    if(ans==null) return;
+    const opt = QUESTIONS[i].o[ans];
+    raw[opt.a] += 3;
+    raw[opt.b] += 1;
+    if(typeof opt.m === 'number') mod += opt.m;
+  });
+
+  const pct = {};
+  Object.keys(raw).forEach(k=>{
+    pct[k] = OFFERED[k] ? raw[k]/OFFERED[k]*100 : 0;
+  });
+
+  const sorted = Object.keys(pct).sort((a,b)=> pct[b]-pct[a] || raw[b]-raw[a]);
+  const typeId = sorted[0];
+  const secondId = sorted[1];
+
+  const t = TYPES[typeId];
+  let risk = Math.max(6, Math.min(92, t.risk + mod));
+  let level = 'l', levelText='低';
+  if(risk>=68){ level='h'; levelText='偏高'; }
+  else if(risk>=45){ level='m'; levelText='中高'; }
+  else { level='l'; levelText='低'; }
+
+  return {
+    typeId, secondId, type:t,
+    risk, riskMin:Math.max(3,risk-5), riskMax:Math.min(95,risk+5),
+    level, levelText,
+    second: TYPES[secondId]
+  };
+}
+
+/* =========================================================
+   解锁状态：支持链接自带口令 ?k=xxx，并记住在本机
+   ========================================================= */
+const LS_KEY = 'cr_unlocked_v1';
+let PAID = false;
+
+function hasPaid(){
+  if(PAID) return true;
+  try{ return localStorage.getItem(LS_KEY)==='1'; }catch(e){ return false; }
+}
+function markPaid(){
+  PAID = true;
+  try{ localStorage.setItem(LS_KEY,'1'); }catch(e){}
+}
+function matchCode(v){
+  return CONFIG.codes.map(c=>String(c).toUpperCase()).includes(String(v||'').trim().toUpperCase());
+}
+
+// 打开链接时如果带着 ?k=口令，直接解锁，并把参数从地址栏抹掉
+(function checkUrlCode(){
+  try{
+    const k = new URLSearchParams(location.search).get('k');
+    if(k && matchCode(k)){
+      markPaid();
+      history.replaceState(null, '', location.pathname);
+    }
+  }catch(e){}
+})();
+
+function finish(){
+  state.result = compute();
+  renderResult();
+  if(hasPaid()){
+    state.unlocked = true;
+    renderReport();
+  }
+  show('result');
+}
+
+/* =========================================================
+   渲染结果
+   ========================================================= */
+function renderResult(){
+  const r = state.result, t = r.type;
+
+  $('rName').textContent = t.name;
+  $('rTag').textContent = t.tagline;
+
+  $('rRisk').innerHTML =
+    '<div class="risk lv-'+r.level+'"><span class="dot"></span>替代风险 · '+r.levelText+'</div>';
+
+  $('rDesc').innerHTML = t.desc;
+
+  $('rQuote').textContent = '「' + t.quote + '」';
+
+  // 锁定区预览内容
+  $('lockedInner').innerHTML = `
+    <div class="lock-card">
+      <h4>风险区间</h4>
+      <p>你的替代风险落在 ${r.riskMin}–${r.riskMax} 分之间，属于${r.levelText}区间。这个分数不是概率，是「你的工作有多容易被拆解」的粗略刻度。</p>
+    </div>
+    <div class="lock-card">
+      <h4>你最脆弱的 3 个环节</h4>
+      <p>${t.vul.join('；')}。</p>
+    </div>
+    <div class="lock-card">
+      <h4>这周就能做的一件事</h4>
+      <p>${t.action}</p>
+    </div>
+  `;
+
+  $('reportView').style.display = 'none';
+  $('resultActions').style.display = 'flex';
+  $('lockedArea').style.display = 'block';
+}
+
+/* =========================================================
+   付费 / 解锁
+   ========================================================= */
+function openPay(){ $('payModal').classList.add('show'); }
+function closePay(){ $('payModal').classList.remove('show'); }
+
+function tryUnlock(){
+  const v = ($('codeInput').value||'').trim();
+  if(matchCode(v)){
+    state.unlocked = true;
+    markPaid();
+    closePay();
+    renderReport();
+    toast('已解锁，往下看');
+  }else{
+    $('codeErr').classList.add('show');
+  }
+}
+
+function renderReport(){
+  const r = state.result, t = r.type;
+  $('lockedArea').style.display = 'none';
+  $('stickyCta').classList.remove('show');
+
+  const rv = $('reportView');
+  rv.style.display = 'block';
+  rv.className = 'report';
+  rv.innerHTML = `
+    <div style="height:1px;background:var(--line);margin:8px 0 34px"></div>
+
+    <div class="rep-sec">
+      <h3>风险区间</h3>
+      <div class="big">${r.riskMin}–${r.riskMax}<span>/ 100 · ${r.levelText}</span></div>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.75">
+        这不是概率，是「你的工作有多容易被拆解」的粗略刻度。
+        分数高不代表会失业，代表你更需要主动往判断那一侧挪。
+      </p>
+    </div>
+
+    <div class="rep-sec">
+      <h3>你最脆弱的 3 个环节</h3>
+      <ul class="rep-list">
+        ${t.vul.map(v=>`<li>${v}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="rep-sec">
+      <h3>这周就能做的一件事</h3>
+      <div class="action-box">
+        <div class="l">DO THIS WEEK</div>
+        <p>${t.action}</p>
+      </div>
+    </div>
+
+    <div class="rep-sec">
+      <h3>3 条转型路径</h3>
+      ${t.paths.map((p,i)=>`
+        <div class="path">
+          <div class="n">0${i+1}</div>
+          <div><div class="t">${p.t}</div><div class="d">${p.d}</div></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="rep-sec">
+      <h3>你的第二倾向</h3>
+      <p style="font-size:14.5px;color:var(--ink-2);line-height:1.8">
+        你还很接近 <b>${r.second.name}</b>（${r.second.tagline}）。
+        很多人的困境不是「只有一种能力」，而是两种能力都没长成。<br>
+        如果上面的路径你觉得别扭，可以试试往「${r.second.name}」的方向挪半步。
+      </p>
+    </div>
+
+    <div style="margin-top:34px;padding-top:22px;border-top:1px solid var(--line)">
+      <p style="font-size:11.5px;color:var(--muted);line-height:1.8">
+        本报告由自评问卷生成，为职业发展参考工具，不构成职业建议、心理诊断或任何形式的承诺。
+        结果反映的是你当下的自我描述，会随经历变化。
+      </p>
+    </div>
+  `;
+}
+
+/* =========================================================
+   保存结果卡片
+   ========================================================= */
+function buildCard(){
+  const r = state.result, t = r.type;
+  const W=1080, H=1440;
+  const c = document.createElement('canvas');
+  c.width=W; c.height=H;
+  const x = c.getContext('2d');
+
+  // 背景
+  x.fillStyle='#F2ECE1'; x.fillRect(0,0,W,H);
+
+  // 顶部标签
+  x.strokeStyle='#16130F'; x.lineWidth=2;
+  roundRect(x, 84, 78, 268, 56, 28); x.stroke();
+  x.fillStyle='#16130F';
+  x.font='600 24px "PingFang SC",sans-serif';
+  x.textBaseline='middle';
+  x.fillText('AI 职业韧性测试', 112, 107);
+
+  x.fillStyle='#8A8073';
+  x.font='20px "PingFang SC",sans-serif';
+  x.textAlign='right';
+  x.fillText('2026', W-84, 107);
+  x.textAlign='left';
+
+  // 小标题
+  x.fillStyle='#8A8073';
+  x.font='22px "PingFang SC",sans-serif';
+  x.fillText('你的职业韧性原型', 84, 250);
+
+  // 类型名
+  x.fillStyle='#16130F';
+  x.font='700 108px "Songti SC",serif';
+  x.fillText(t.name, 80, 350);
+
+  // tagline
+  x.fillStyle='#3D372F';
+  x.font='34px "PingFang SC",sans-serif';
+  x.fillText(t.tagline, 84, 440);
+
+  // 风险条
+  const barY=530, barW=W-168;
+  x.fillStyle='#DED5C6'; x.fillRect(84, barY, barW, 6);
+  x.fillStyle = r.level==='h' ? '#B3261E' : (r.level==='m' ? '#C08A16' : '#4C7C46');
+  x.fillRect(84, barY, barW*(r.risk/100), 6);
+  x.beginPath();
+  x.arc(84+barW*(r.risk/100), barY+3, 11, 0, Math.PI*2);
+  x.fill();
+
+  x.fillStyle='#8A8073';
+  x.font='22px "PingFang SC",sans-serif';
+  x.fillText('替代风险 · '+r.levelText, 84, barY+52);
+  x.textAlign='right';
+  x.fillText(r.riskMin+'–'+r.riskMax, W-84, barY+52);
+  x.textAlign='left';
+
+  // 引言
+  x.fillStyle='#16130F';
+  x.font='700 44px "Songti SC",serif';
+  wrapText(x, '「'+t.quote+'」', 84, 700, W-168, 66);
+
+  // 描述
+  x.fillStyle='#3D372F';
+  x.font='28px "PingFang SC",sans-serif';
+  wrapText(x, t.desc, 84, 860, W-168, 50, 3);
+
+  // 八型一览
+  x.fillStyle='#8A8073';
+  x.font='22px "PingFang SC",sans-serif';
+  x.fillText('八种职业韧性原型', 84, 1020);
+
+  const keys = Object.keys(TYPES);
+  const cw=216, ch=58, gapX=12, gapY=12, gx=84, gy=1050;
+  keys.forEach((k,i)=>{
+    const row = Math.floor(i/4), col = i%4;
+    const x0 = gx + col*(cw+gapX), y0 = gy + row*(ch+gapY);
+    const isMe = (k === r.typeId);
+    roundRect(x, x0, y0, cw, ch, 10);
+    if(isMe){
+      x.fillStyle='#16130F'; x.fill();
+      x.fillStyle='#FFFFFF';
+    }else{
+      x.strokeStyle='#DED5C6'; x.lineWidth=1.5; x.stroke();
+      x.fillStyle='#A2988A';
+    }
+    x.font = (isMe?'600 ':'') + '20px "PingFang SC",sans-serif';
+    x.textAlign='center';
+    x.fillText(TYPES[k].name, x0+cw/2, y0+ch/2+1);
+    x.textAlign='left';
+  });
+
+  // 底部
+  x.fillStyle='#DED5C6';
+  x.fillRect(84, H-150, W-168, 1);
+  x.fillStyle='#8A8073';
+  x.font='22px "PingFang SC",sans-serif';
+  x.fillText('20 道题 · 8 种原型 · 3 分钟', 84, H-100);
+  x.textAlign='right';
+  x.fillText('测测你是哪一型', W-84, H-100);
+  x.textAlign='left';
+
+  return c;
+}
+
+function saveCard(){
+  const t = state.result.type;
+  const c = buildCard();
+  const a = document.createElement('a');
+  a.download = '职业韧性-'+t.name+'.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+  toast('已保存到相册');
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, x, y, maxW, lineH, maxLines){
+  let line='', lines=[];
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width > maxW){ lines.push(line); line=ch; }
+    else line += ch;
+  }
+  if(line) lines.push(line);
+  if(maxLines) lines = lines.slice(0, maxLines);
+  lines.forEach((l,i)=> ctx.fillText(l, x, y+i*lineH));
+}
+
+/* =========================================================
+   重置
+   ========================================================= */
+function reset(){
+  state.idx=0;
+  state.answers=new Array(QUESTIONS.length).fill(null);
+  state.result=null;
+  state.unlocked=hasPaid();
+  $('codeInput').value='';
+  $('codeErr').classList.remove('show');
+  show('landing');
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closePay();
+});
+
+/* 价格等配置统一渲染，改价只改 CONFIG */
+(function applyConfig(){
+  const p = CONFIG.price;
+  const sb = document.querySelector('.sticky-cta .btn');
+  if(sb) sb.textContent = p + ' 解锁完整报告';
+  const pr = document.querySelector('.qr-box .price');
+  if(pr) pr.innerHTML = p + '<small>元</small>';
+
+  if(CONFIG.shopUrl){
+    const box = document.querySelector('.qr-box');
+    const a = document.createElement('a');
+    a.href = CONFIG.shopUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '直接打开店铺 →';
+    a.style.cssText = 'display:inline-block;margin-top:14px;font-size:14px;color:#B3261E;text-decoration:none;font-weight:600';
+    box.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>
